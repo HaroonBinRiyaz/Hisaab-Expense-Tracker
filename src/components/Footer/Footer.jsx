@@ -5,12 +5,12 @@ function Footer(){
         <footer className="bg-gray-50 w-full min-h-56 px-8 md:px-16 py-10 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-center border-t border-gray-100">
                 <div className="flex flex-col justify-center gap-2 order-2 md:order-1">
                     <h3 className="text-gray-900 font-semibold text-base">Hisaab <span className="text-gray-400 font-normal text-sm">حساب</span></h3>
-                    <h2 className="text-emerald-700 font-semi-bold text-sm">Get in touch with the Developer</h2>
+                    <a href="" target="_blank" cursor-pointer className="text-emerald-700 font-semi-bold text-sm">Get in touch with the Developer</a>
                     <div className="flex flex-col gap-1.5 text-sm text-gray-500">
-                        <a href="mailto:abc@gmail.com" className="hover:text-emerald-700 transition-colors duration-200 w-fit">
+                        <a href="mailto:abc@gmail.com" target="_blank" className="hover:text-emerald-700 transition-colors duration-200 w-fit">
                             abc@gmail.com
                         </a>
-                        <a href="https://github.com/xyz" className="hover:text-emerald-700 transition-colors duration-200 w-fit">
+                        <a href="https://github.com/xyz" target="_blank" className="hover:text-emerald-700 transition-colors duration-200 w-fit">
                             github.com/xyz
                         </a>
                     </div>
