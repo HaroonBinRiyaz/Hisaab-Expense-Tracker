@@ -1,7 +1,24 @@
-import React from "react";
+import React, {useState} from "react";
 import { Link } from "react-router-dom";
 
 function Signup() {
+    const [name, setName] = useState("")
+    const [email, setEmail] = useState("")
+    const [password, setPassword] = useState("")
+    const [confirmPassword, setConfirmPassword] = useState("")
+    const [error, setError] = useState("")
+
+    const handleSubmit = (e) =>{
+        e.preventDefault();
+        if(confirmPassword !== password){
+            setError("Password doesn't match, try again")
+        } 
+        else{
+            setError("")
+            console.log(`Name:${name} Email: ${email}, Password: ${password}`);
+            
+        }
+    }
     return (
         <div className="w-screen h-screen flex flex-col md:flex-row overflow-hidden">
             
@@ -24,14 +41,21 @@ function Signup() {
                             <h2 className="text-base text-gray-500 mt-1">Start managing your money</h2>
                         </div>
 
-                        <form action="" className="flex flex-col gap-4">
+                        <form action="" onSubmit={handleSubmit} className="flex flex-col gap-4">
                             <div className="flex flex-col gap-1.5">
                                 <label htmlFor="name" className="text-xs font-medium text-gray-600">Name</label>
                                 <input 
                                 id="name"
+                                value={name}
+                                required
                                 type="text" 
                                 placeholder="Your name"
                                 className="border border-gray-300 focus:border-emerald-600 rounded-lg px-4 py-2.5 text-sm outline-none transition-colors duration-200"
+                                onChange ={(e)=>{
+                                setName(e.target.value)
+                                setError("")
+                            }
+                        }                                
                                 />
                             </div>
 
@@ -40,8 +64,15 @@ function Signup() {
                                 <input 
                                 id="email"
                                 type="email" 
+                                required
+                                value={email}
                                 placeholder="you@example.com"
                                 className="border border-gray-300 focus:border-emerald-600 rounded-lg px-4 py-2.5 text-sm outline-none transition-colors duration-200"
+                                onChange ={(e)=>{
+                                setEmail(e.target.value)
+                                setError("")
+                            }
+                        }
                                 />
                             </div>
 
@@ -49,15 +80,43 @@ function Signup() {
                                 <label htmlFor="password" className="text-xs font-medium text-gray-600">Password</label>
                                 <input 
                                 id="password"
-                                type="password" 
+                                type="password"
+                                required
+                                value={password} 
                                 placeholder="••••••••"
+                                minLength={6}
                                 className="border border-gray-300 focus:border-emerald-600 rounded-lg px-4 py-2.5 text-sm outline-none transition-colors duration-200"
+                                onChange ={(e)=>{
+                                setPassword(e.target.value)
+                                setError("")
+                            }
+                        }
+                                />
+                            </div>
+
+                            <div className="flex flex-col gap-1.5">
+                                <label htmlFor="confirmPassword" className="text-xs font-medium text-gray-600">Confirm Password</label>
+                                <input 
+                                id="confirmPassword"
+                                type="password"
+                                value={confirmPassword} 
+                                placeholder="••••••••"
+                                required
+                                minLength={6}
+                                className="border border-gray-300 focus:border-emerald-600 rounded-lg px-4 py-2.5 text-sm outline-none transition-colors duration-200"
+                                onChange ={(e)=>{
+                                setConfirmPassword(e.target.value)
+                                setError("")
+                            }
+                        }
                                 />
                             </div>
 
                             <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 hover:scale-[1.02] active:scale-95 text-white py-2.5 rounded-lg text-sm font-medium transition-all duration-200 mt-2 shadow-sm shadow-emerald-200">
                                 Sign up
                             </button>
+
+                            {error && ( <p className="text-sm text-center text-red-500">{error}</p>)}
 
                             <div className="flex items-center gap-3 my-1">
                                 <div className="h-px bg-gray-200 flex-1" />
@@ -82,7 +141,7 @@ function Signup() {
             </div>
 
             {/* Right side - Login CTA (hidden on mobile) */}
-            <div className="hidden md:flex w-1/2 h-full bg-linear-to-b from-blue-800 to-emerald-600 flex-col justify-center items-center text-center px-12 relative overflow-hidden">
+            <div className="hidden md:flex w-1/2 h-full bg-linear-to-b from-emerald-600 to-emerald-700 flex-col justify-center items-center text-center px-12 relative overflow-hidden">
                 <div className="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/40 rounded-full blur-3xl" />
                 <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-emerald-700/40 rounded-full blur-3xl" />
                 
