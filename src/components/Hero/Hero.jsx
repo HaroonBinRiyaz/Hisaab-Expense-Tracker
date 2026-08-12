@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 function Hero(){
     return(
-        <main className="bg-gradient-to-b from-blue-300 to-green-100 min-h-[calc(100vh-4rem-14rem)] flex flex-col justify-center items-center gap-4 px-6 text-center">
+        <main className="bg-linear-to-b from-blue-300 to-green-100 min-h-[calc(100vh-4rem-14rem)] flex flex-col justify-center items-center gap-4 px-6 text-center">
                 <p className="text-xs uppercase tracking-widest text-emerald-800 font-semibold bg-emerald-200/70 px-3 py-1 rounded-full">
                     Personal finance, simplified
                 </p>

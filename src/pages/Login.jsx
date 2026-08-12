@@ -85,7 +85,7 @@ function Login(){
                     <h2 className="text-sm text-gray-500">Don't have an account?</h2>
                     <Link 
                         to="/signup" 
-                        className="bg-emerald-700 hover:bg-emerald-800 px-6 py-2 rounded-lg text-white text-sm font-medium transition-colors duration-200"
+                        className="bg-emerald-700 hover:bg-emerald-600 active:scale-90 px-6 py-2 rounded-lg text-white text-sm font-medium transition-all duration-200"
                     >
                         Signup
                     </Link>
