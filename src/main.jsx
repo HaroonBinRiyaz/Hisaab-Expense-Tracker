@@ -6,6 +6,7 @@ import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import Transactions from './pages/Transactions.jsx'
 
 
 const router = createBrowserRouter([
@@ -24,8 +25,11 @@ const router = createBrowserRouter([
   {
     path: "/dashboard",
     element: <Dashboard/>
+  },
+  {
+    path: "/transactions",
+    element: <Transactions/>
   }
-
 ])
 
 createRoot(document.getElementById('root')).render(
