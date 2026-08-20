@@ -24,7 +24,6 @@ function Dashboard(){
         ).map(([name, value]) => ({
             name,
             value,
-            color: chartColors[index % chartColors.length]
         }));
 
     
@@ -132,7 +131,7 @@ function Dashboard(){
             <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-5 px-8 md:px-16 pb-16">
                 <div className="bg-white border border-gray-100 shadow-[0_2px_20px_rgba(0,0,0,0.04)] flex flex-col gap-4 rounded-2xl p-6">
                     <div className="flex items-center justify-between">
-                        <h1 className="text-sm font-medium text-gray-500">Total Balance</h1>
+                        <h1 className="text-sm font-medium text-gray-500">Sum Total</h1>
                         <div className="bg-gray-100 text-gray-600 p-2 rounded-full">
                             <Wallet size={18} />
                         </div>
@@ -142,22 +141,22 @@ function Dashboard(){
 
                 <div className="bg-white border border-gray-100 shadow-[0_2px_20px_rgba(0,0,0,0.04)] flex flex-col gap-4 rounded-2xl p-6">
                     <div className="flex items-center justify-between">
-                        <h1 className="text-sm font-medium text-emerald-700">Income</h1>
+                        <h1 className="text-sm font-medium text-emerald-700">Inhand</h1>
                         <div className="bg-emerald-50 text-emerald-600 p-2 rounded-full">
                             <TrendingUp size={18} />
                         </div>
                     </div>
-                    <h2 className="text-3xl font-semibold text-gray-900">{totalExpenses.toFixed(2)}</h2>
+                    <h2 className="text-3xl font-semibold text-gray-900">{netSaving.toFixed(2)}</h2>
                 </div>
 
                 <div className="bg-white border border-gray-100 shadow-[0_2px_20px_rgba(0,0,0,0.04)] flex flex-col gap-4 rounded-2xl p-6">
                     <div className="flex items-center justify-between">
-                        <h1 className="text-sm font-medium text-red-500">Expense</h1>
+                        <h1 className="text-sm font-medium text-red-500">Spent</h1>
                         <div className="bg-red-50 text-red-500 p-2 rounded-full">
                             <TrendingDown size={18} />
                         </div>
                     </div>
-                    <h2 className="text-3xl font-semibold text-gray-900">{netSaving.toFixed(2)}</h2>
+                    <h2 className="text-3xl font-semibold text-gray-900">{totalExpenses.toFixed(2)}</h2>
                 </div>
             </div>
 
