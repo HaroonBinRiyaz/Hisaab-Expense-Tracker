@@ -1,26 +1,25 @@
 import React, { useState, useId } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useOutletContext } from "react-router-dom";
 import { Receipt, TrendingUp, TrendingDown, HandCoins, Search, Plus, X, Trash2 } from "lucide-react";
 
 
 
-const transactions = [
-    { id: 1, name: "Grocery Store", note: "Weekly groceries", category: "Food", date: "Aug 14, 2026", amount: -84.50 },
-    { id: 2, name: "Salary", note: "Monthly salary credit", category: "Income", date: "Aug 12, 2026", amount: 3300.00 },
-    { id: 3, name: "Netflix", note: "Monthly subscription", category: "Subscription", date: "Aug 10, 2026", amount: -15.99 },
-    { id: 4, name: "Uber", note: "Ride to airport", category: "Transport", date: "Aug 9, 2026", amount: -22.30 },
-    { id: 5, name: "Rent", note: "August rent payment", category: "Housing", date: "Aug 1, 2026", amount: -1000.00 },
-];
+
 
 function Transactions(){
-    const [transactions, setTransactions] = useState([])
+    const { transactions, setTransactions } = useOutletContext();
     const [showForm, setShowForm] = useState(false);
     const [description, setDescription] = useState("");
     const [category, setCategory] = useState("");
+    const [customCategory, setCustomCategory] = useState("");
     const [date, setDate] = useState("");
     const [amount, setAmount] = useState("");
     const [type, setType] = useState("Income")
     const id = useId();
+
+    const [ search, setSearch ] = useState("");
+    const [ categoryFilter, setCategoryFilter ] = useState("All Categories")
+    const [ typeFilter, setTypeFilter ] = useState("All Types");
 
     const totalIncome = transactions
     .filter((tx) => tx.type === "Income")
@@ -30,14 +29,18 @@ function Transactions(){
     .filter((tx) => tx.type === "Expense")
     .reduce((total, tx) => total + tx.amount, 0);
 
-const netSaving = totalIncome - totalExpenses;
+    const categories = [...new Set(
+    transactions.map((tx) => tx.category)
+    )];
+
+    const netSaving = totalIncome - totalExpenses;
 
     const HandleSubmit = (e) => {
         e.preventDefault()
         const newTransaction = {
         id: crypto.randomUUID(),
         name: description,
-        category: category,
+        category: category === "custom" ? customCategory : category,
         type: type,
         date: date,
         amount: Number(amount)
@@ -52,6 +55,7 @@ const netSaving = totalIncome - totalExpenses;
         setType("")
         setDate("")
         setAmount("")
+        setCustomCategory("")
 
         // close the popup
         setShowForm(false)
@@ -63,6 +67,17 @@ const netSaving = totalIncome - totalExpenses;
         const newTransactions = (transactions.filter((tx) => tx.id !== id))
         setTransactions(newTransactions)
     }
+
+    const filteredTransactions = transactions.filter((tx) => {
+
+        const matchesSearch = tx.name.toLowerCase().includes(search.toLowerCase());
+        
+        const matchesCategory = categoryFilter === "All Categories" || tx.category === categoryFilter;
+
+        const matchesType = typeFilter === "All Types" || tx.type === typeFilter;
+
+        return matchesSearch && matchesCategory && matchesType;
+    })
 
 
 
@@ -102,19 +117,6 @@ const netSaving = totalIncome - totalExpenses;
                     }
                 >
                     Transactions
-                </NavLink>
-
-                <NavLink 
-                    to="/balanceSheet" 
-                    className={({ isActive }) =>
-                        `text-sm transition-all duration-200 ${
-                            isActive 
-                                ? "text-emerald-700 font-semibold " 
-                                : "text-gray-600 hover:text-emerald-700 hover:underline underline-offset-4"
-                        }`
-                    }
-                >
-                    Balance Sheet
                 </NavLink>
             </div>
 
@@ -194,13 +196,23 @@ const netSaving = totalIncome - totalExpenses;
                                 value={category}
                                 onChange={(e) => setCategory(e.target.value)}
                                 >
-                                    <option>Food</option>
-                                    <option>Transport</option>
-                                    <option>Housing</option>
-                                    <option>Entertainment</option>
-                                    <option>Income</option>
-                                    <option>Other</option>
+                                    <option value = "">Select category</option>
+                                    <option value = "Transport" >Transport</option>
+                                    <option value = "Food" >Food</option>
+                                    <option value = "Housing" >Housing</option>
+                                    <option value = "Entertainment" >Entertainment</option>
+                                    <option value = "Income" >Income</option>
+                                    <option value = "custom" >Add custom category</option>
                                 </select>
+                                    {category === "custom" && (
+                                        <input
+                                            type="text"
+                                            placeholder="Enter your category"
+                                            value={customCategory}
+                                            onChange={(e) => setCustomCategory(e.target.value)}
+                                            className="border border-gray-200 rounded-lg px-4 py-2.5 text-sm"
+                                        />
+                                    )}
                             </div>
                             <div className="flex flex-col gap-1.5">
                                 <label className="text-xs font-medium text-gray-600">Type</label>
@@ -288,19 +300,29 @@ const netSaving = totalIncome - totalExpenses;
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
                 type="search"
-                placeholder="Search transactions..."
+                placeholder="Search Description of the transaction..."
+                value={search}
+                onChange={(e)=> setSearch(e.target.value)}
                 className="w-full border border-gray-200 focus:border-emerald-600 rounded-lg pl-9 pr-4 py-2.5 text-sm outline-none transition-colors duration-200"
             />
         </div>
 
-        <select className="border border-gray-200 focus:border-emerald-600 rounded-lg px-4 py-2.5 text-sm text-gray-600 outline-none transition-colors duration-200">
+        <select className="border border-gray-200 focus:border-emerald-600 rounded-lg px-4 py-2.5 text-sm text-gray-600 outline-none transition-colors duration-200"
+            value={categoryFilter}
+            onChange={(e)=> setCategoryFilter(e.target.value)}
+        >
             <option>All Categories</option>
-            <option>Food</option>
-            <option>Transport</option>
-            <option>Entertainment</option>
+            {categories.map((category) => (
+                <option key={category} value={category}>
+                    {category}
+                </option>
+            ))}
         </select>
 
-        <select className="border border-gray-200 focus:border-emerald-600 rounded-lg px-4 py-2.5 text-sm text-gray-600 outline-none transition-colors duration-200">
+        <select className="border border-gray-200 focus:border-emerald-600 rounded-lg px-4 py-2.5 text-sm text-gray-600 outline-none transition-colors duration-200"
+            value={typeFilter}
+            onChange={(e)=> setTypeFilter(e.target.value)}
+        >
             <option>All Types</option>
             <option>Income</option>
             <option>Expense</option>
@@ -317,10 +339,10 @@ const netSaving = totalIncome - totalExpenses;
 
     {/* Rows */}
     <div className="flex flex-col">
-        {transactions.map((tx) => (
+        {filteredTransactions.map((tx) => (
             <div key={tx.id} className="grid grid-cols-[4fr_1fr_1fr_1fr_0.2fr] gap-4 items-center py-3.5 border-b border-gray-50 last:border-0">
                 <span className="text-sm text-gray-900 font-medium truncate">{tx.name}</span>
-                <span className="text-xs text-gray-500 bg-gray-50 px-2.5 py-1 rounded-full w-fit">{tx.category}</span>
+                <span className="text-xs text-gray-500 bg-gray-50 px-2.5 py-1 rounded-full w-fit">{ tx.category }</span>
                 <span className="hidden sm:block text-sm text-gray-400">{tx.date}</span>
                 <span className={`text-sm font-semibold text-right ${tx.type === "Income" ? "text-emerald-600" : "text-red-600"}`}>
                     {tx.type === "Income" ? "+" : "-"}{tx.amount.toFixed(2)}

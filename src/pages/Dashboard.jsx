@@ -1,35 +1,68 @@
 import React from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useOutletContext } from "react-router-dom";
 import { Wallet, TrendingUp, TrendingDown } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 
-
-const monthlyData =  [
-    { month: "Mar", income: 2800, expense: 2100 },
-    { month: "Apr", income: 3100, expense: 2400 },
-    { month: "May", income: 2950, expense: 2600 },
-    { month: "Jun", income: 3300, expense: 2200 },
-    { month: "Jul", income: 3000, expense: 2800 },
-    { month: "Aug", income: 3300, expense: 3400 },
-];
-
-const categoryData = [
-    { name: "Food", value: 1200, color: "#E07A5F" },
-    { name: "Rent", value: 1000, color: "#3D5A80" },
-    { name: "Transport", value: 450, color: "#81B29A" },
-    { name: "Shopping", value: 500, color: "#F2CC8F" },
-    { name: "Other", value: 250, color: "#BFA2DB" },
-];
-
-const transactions = [
-    { id: 1, name: "Grocery Store", category: "Food", date: "Aug 14, 2026", amount: -84.50 },
-    { id: 2, name: "Salary", category: "Income", date: "Aug 12, 2026", amount: 3300.00 },
-    { id: 3, name: "Netflix", category: "Subscription", date: "Aug 10, 2026", amount: -15.99 },
-    { id: 4, name: "Uber", category: "Transport", date: "Aug 9, 2026", amount: -22.30 },
-    { id: 5, name: "Rent", category: "Housing", date: "Aug 1, 2026", amount: -1000.00 },
-];
-
+const categoryData = [];
 function Dashboard(){
+    const { transactions } = useOutletContext();
+    console.log(transactions);
+    const categoryData = Object.entries(
+    transactions
+        .filter((tx) => tx.type === "Expense")
+        .reduce((categories, tx) => {
+
+            if (!categories[tx.category]) {
+                categories[tx.category] = 0;
+            }
+
+            categories[tx.category] += tx.amount;
+
+            return categories;
+
+        }, {})
+        ).map(([name, value]) => ({
+            name,
+            value,
+            color: chartColors[index % chartColors.length]
+        }));
+
+    
+    const totalIncome = transactions
+    .filter((tx) => tx.type === "Income")
+    .reduce((total, tx) => total + tx.amount, 0);
+
+    const totalExpenses = transactions
+    .filter((tx) => tx.type === "Expense")
+    .reduce((total, tx) => total + tx.amount, 0);
+
+    const netSaving = totalIncome - totalExpenses;
+
+    const monthlyData = Object.values(
+    transactions.reduce((months, tx) => {
+        const month = tx.date.slice(0, 7);
+
+        if (!months[month]) {
+            months[month] = {
+                month,
+                income: 0,
+                expense: 0
+            };
+        }
+
+        if (tx.type === "Income") {
+            months[month].income += tx.amount;
+        } else {
+            months[month].expense += tx.amount;
+        }
+
+        return months;
+    }, {})
+    
+
+);
+
+
     return(
         <div className="w-full min-h-screen bg-gray-50">
             <nav className="bg-white w-full h-16 flex flex-col md:flex-row justify-between items-center px-8 md:px-16 border-b border-gray-100 sticky top-0 z-50">
@@ -66,19 +99,6 @@ function Dashboard(){
                     }
                 >
                     Transactions
-                </NavLink>
-
-                <NavLink 
-                    to="/balanceSheet" 
-                    className={({ isActive }) =>
-                        `text-sm transition-all duration-200 ${
-                            isActive 
-                                ? "text-emerald-700 font-semibold " 
-                                : "text-gray-600 hover:text-emerald-700 hover:underline underline-offset-4"
-                        }`
-                    }
-                >
-                    Balance Sheet
                 </NavLink>
             </div>
 
@@ -117,7 +137,7 @@ function Dashboard(){
                             <Wallet size={18} />
                         </div>
                     </div>
-                    <h2 className="text-3xl font-semibold text-gray-900">$3,400</h2>
+                    <h2 className="text-3xl font-semibold text-gray-900">{totalIncome.toFixed(2)}</h2>
                 </div>
 
                 <div className="bg-white border border-gray-100 shadow-[0_2px_20px_rgba(0,0,0,0.04)] flex flex-col gap-4 rounded-2xl p-6">
@@ -127,7 +147,7 @@ function Dashboard(){
                             <TrendingUp size={18} />
                         </div>
                     </div>
-                    <h2 className="text-3xl font-semibold text-gray-900">$3,300</h2>
+                    <h2 className="text-3xl font-semibold text-gray-900">{totalExpenses.toFixed(2)}</h2>
                 </div>
 
                 <div className="bg-white border border-gray-100 shadow-[0_2px_20px_rgba(0,0,0,0.04)] flex flex-col gap-4 rounded-2xl p-6">
@@ -137,7 +157,7 @@ function Dashboard(){
                             <TrendingDown size={18} />
                         </div>
                     </div>
-                    <h2 className="text-3xl font-semibold text-gray-900">$3,400</h2>
+                    <h2 className="text-3xl font-semibold text-gray-900">{netSaving.toFixed(2)}</h2>
                 </div>
             </div>
 
@@ -149,9 +169,9 @@ function Dashboard(){
 <div className="w-full flex flex-col lg:flex-row gap-5 px-8 md:px-16 pb-8">
     <div className="w-full lg:w-3/5 bg-white border border-gray-100 shadow-[0_2px_20px_rgba(0,0,0,0.04)] rounded-2xl p-6">
         <h3 className="text-sm font-semibold text-gray-900 mb-1">Income vs Expense</h3>
-        <p className="text-xs text-gray-400 mb-4">Last 6 months</p>
-        <ResponsiveContainer width="100%" height={240}>
-            <BarChart data={monthlyData} barGap={4}>
+        <p className="text-xs text-gray-400 mb-4">Recent</p>
+        <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={monthlyData} >
                 <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#9ca3af" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 12, fill: "#9ca3af" }} axisLine={false} tickLine={false} />
                 <Tooltip 
@@ -185,11 +205,8 @@ function Dashboard(){
                     nameKey="name"
                     innerRadius={55}
                     outerRadius={80}
-                    paddingAngle={2}
+                    paddingAngle={2}   
                 >
-                    {categoryData.map((entry, index) => (
-                        <Cell key={index} fill={entry.color} />
-                    ))}
                 </Pie>
                 <Tooltip contentStyle={{ borderRadius: "10px", border: "1px solid #f3f4f6", fontSize: "13px" }} />
             </PieChart>
@@ -229,8 +246,8 @@ function Dashboard(){
                         <span className="text-sm text-gray-900 font-medium">{tx.name}</span>
                         <span className="text-xs text-gray-500 bg-gray-50 px-2.5 py-1 rounded-full w-fit">{tx.category}</span>
                         <span className="hidden sm:block text-sm text-gray-400">{tx.date}</span>
-                        <span className={`text-sm font-semibold text-right ${tx.amount > 0 ? "text-emerald-600" : "text-red-600"}`}>
-                            {tx.amount > 0 ? "+" : ""}{tx.amount.toFixed(2)}
+                        <span className={`text-sm font-semibold text-right ${tx.type === "Income" ? "text-emerald-600" : "text-red-600"}`}>
+                            {tx.type === "Income" ? "+" : "-"}{tx.amount.toFixed(2)}
                         </span>
                     </div>
                 ))}
