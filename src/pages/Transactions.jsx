@@ -47,6 +47,16 @@ const netSaving = totalIncome - totalExpenses;
             newTransaction
         ])
 
+        setDescription("")
+        setCategory("")
+        setType("")
+        setDate("")
+        setAmount("")
+
+        // close the popup
+        setShowForm(false)
+
+
     }
 
     const handleDelete = (id) => {
@@ -188,6 +198,7 @@ const netSaving = totalIncome - totalExpenses;
                                     <option>Transport</option>
                                     <option>Housing</option>
                                     <option>Entertainment</option>
+                                    <option>Income</option>
                                     <option>Other</option>
                                 </select>
                             </div>
