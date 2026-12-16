@@ -7,11 +7,11 @@ function Footer(){
                     <h3 className="text-gray-900 font-semibold text-base">Hisaab <span className="text-gray-400 font-normal text-sm">حساب</span></h3>
                     <a href="" target="_blank" cursor-pointer className="text-emerald-700 font-semi-bold text-sm">Get in touch with the Developer</a>
                     <div className="flex flex-col gap-1.5 text-sm text-gray-500">
-                        <a href="mailto:abc@gmail.com" target="_blank" className="hover:text-emerald-700 transition-colors duration-200 w-fit">
-                            abc@gmail.com
+                        <a href="mailto:mirharoonriyaz@gmail.com" target="_blank" className="hover:text-emerald-700 transition-colors duration-200 w-fit">
+                            Email: mirharoonriyaz@gmail.com
                         </a>
-                        <a href="https://github.com/xyz" target="_blank" className="hover:text-emerald-700 transition-colors duration-200 w-fit">
-                            github.com/xyz
+                        <a href="https://github.com/HaroonBinRiyaz" target="_blank" className="hover:text-emerald-700 transition-colors duration-200 w-fit">
+                            github.com/HaroonBinRiyaz
                         </a>
                     </div>
                     <p className="text-xs text-gray-400 mt-1">© 2026 Hisaab. All rights reserved.</p>
