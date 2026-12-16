@@ -127,6 +127,7 @@ function Dashboard(){
                 </div>
             </div>
 
+{/* GET THE CALCULATIONS CHECKED FIRST */}
             {/* display card section */}
             <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-5 px-8 md:px-16 pb-16">
                 <div className="bg-white border border-gray-100 shadow-[0_2px_20px_rgba(0,0,0,0.04)] flex flex-col gap-4 rounded-2xl p-6">

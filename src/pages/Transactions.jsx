@@ -1,7 +1,7 @@
 import React, { useState, useId } from "react";
 import { Link, NavLink, useOutletContext } from "react-router-dom";
 import { Receipt, TrendingUp, TrendingDown, HandCoins, Search, Plus, X, Trash2 } from "lucide-react";
-
+const API = import.meta.env.VITE_API_URL;
 
 
 
@@ -35,42 +35,58 @@ function Transactions(){
 
     const netSaving = totalIncome - totalExpenses;
 
-    const HandleSubmit = (e) => {
-        e.preventDefault()
-        const newTransaction = {
-        id: crypto.randomUUID(),
+    const HandleSubmit = async (e) => {
+    e.preventDefault();
+
+    const newTransaction = {
         name: description,
         category: category === "custom" ? customCategory : category,
         type: type,
         date: date,
-        amount: Number(amount)
+        amount: Number(amount),
+    };
+
+    try {
+        const res = await fetch(`${API}/transactions`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newTransaction),
+        });
+
+        if (!res.ok) {
+            const err = await res.json();
+            alert(err.message);
+            return;
+        }
+
+        const saved = await res.json();
+        setTransactions([saved, ...transactions]);
+
+        setDescription("");
+        setCategory("");
+        setType("Income");
+        setDate("");
+        setAmount("");
+        setCustomCategory("");
+        setShowForm(false);
+    } catch (err) {
+        console.error("Failed to save:", err);
     }
-        setTransactions([
-            ...transactions,
-            newTransaction
-        ])
+};
 
-        setDescription("")
-        setCategory("")
-        setType("")
-        setDate("")
-        setAmount("")
-        setCustomCategory("")
-
-        // close the popup
-        setShowForm(false)
-
-
+    const handleDelete = async (id) => {
+    try {
+        const res = await fetch(`${API}/transactions/${id}`, { method: "DELETE" });
+        if (!res.ok) return;
+        setTransactions(transactions.filter((tx) => tx.id !== id));
+    } catch (err) {
+        console.error("Failed to delete:", err);
     }
-
-    const handleDelete = (id) => {
-        const newTransactions = (transactions.filter((tx) => tx.id !== id))
-        setTransactions(newTransactions)
-    }
+};
 
     const filteredTransactions = transactions.filter((tx) => {
 
-        const matchesSearch = tx.name.toLowerCase().includes(search.toLowerCase());
+        const matchesSearch = (tx.name || "").toLowerCase().includes(search.toLowerCase());
         
         const matchesCategory = categoryFilter === "All Categories" || tx.category === categoryFilter;
 
