@@ -137,13 +137,6 @@ A transaction looks like:
 - Transaction queries are always scoped to the authenticated user
 - `.env` files and `serviceAccountKey.json` are git-ignored. Keep them out of version control
 
-## Roadmap
-
-- [ ] Edit transactions
-- [ ] Dark mode
-- [ ] Empty states for charts
-- [ ] Shared Navbar component
-- [ ] Deployment (Vercel + Render)
 
 ## Project Preview
 
