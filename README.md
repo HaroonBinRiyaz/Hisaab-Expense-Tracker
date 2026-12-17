@@ -145,12 +145,12 @@ A transaction looks like:
 - [ ] Shared Navbar component
 - [ ] Deployment (Vercel + Render)
 
-## Images
+## Project Preview
 
-![Project Screenshot](./images/Dashboard.png)
-![Project Screenshot](./images/Landing.png)
-![Project Screenshot](./images/signup.png)
-![Project Screenshot](./images/Transactions.png)
+![Dashboard](./images/Dashboard.png)
+![Landing Page](./images/Landing.png)
+![Signup Page](./images/signup.png)
+![Transaction Page](./images/Transactions.png)
 
 
 ## Author

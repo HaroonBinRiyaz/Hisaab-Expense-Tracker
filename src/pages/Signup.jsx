@@ -4,30 +4,8 @@ import { API } from "../api";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "../firebase";
 
-const handleGoogle = async () => {
-    setError("");
-    try {
-        const result = await signInWithPopup(auth, googleProvider);
-        const idToken = await result.user.getIdToken();
 
-        const res = await fetch(`${API}/auth/firebase`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ idToken }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-            setError(data.message);
-            return;
-        }
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
-        navigate("/dashboard");
-    } catch (err) {
-        console.error(err);
-        setError("Google sign-in failed");
-    }
-};
+
 
 function Signup() {
     const navigate = useNavigate();
