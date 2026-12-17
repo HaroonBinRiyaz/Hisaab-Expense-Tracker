@@ -145,6 +145,14 @@ A transaction looks like:
 - [ ] Shared Navbar component
 - [ ] Deployment (Vercel + Render)
 
+## Images
+
+![Project Screenshot](./images/Dashboard.png)
+![Project Screenshot](./images/Landing.png)
+![Project Screenshot](./images/signup.png)
+![Project Screenshot](./images/Transactions.png)
+
+
 ## Author
 
 Built by Haroon Bin Riyaz.
