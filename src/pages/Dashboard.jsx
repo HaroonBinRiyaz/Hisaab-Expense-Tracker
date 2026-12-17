@@ -3,9 +3,16 @@ import { Link, NavLink, useOutletContext } from "react-router-dom";
 import { Wallet, TrendingUp, TrendingDown } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 
+const today = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+});
 const categoryData = [];
 function Dashboard(){
     const { transactions } = useOutletContext();
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
     console.log(transactions);
     const categoryData = Object.entries(
     transactions
@@ -107,6 +114,10 @@ function Dashboard(){
                         to="/login" 
                         className="md:text-sm md:font-medium text-white bg-emerald-600 hover:bg-emerald-700 px-2 py-0.5 rounded-sm text-xs font-normal
                         md:px-5 md:py-2 md:rounded-full transition-colors duration-200"
+                        onClick={() => {
+                        localStorage.removeItem("token");
+                        localStorage.removeItem("user");
+                        }}
                     >
                         Logout
                     </Link>
@@ -116,14 +127,14 @@ function Dashboard(){
             <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-center gap-4 px-8 md:px-16 py-10">
                 <div className="flex gap-2 flex-col">
                     <h1 className="text-3xl md:text-5xl font-semibold tracking-tight text-gray-900 leading-[1.1]">
-                        Good morning, <span className="text-emerald-700">Haroon</span> 👋
+                        Hello, <span className="text-emerald-700 capitalize">{user.name}</span> 👋
                     </h1>
                     <h2 className="text-base md:text-lg text-gray-500 font-normal">
                         Here's your <span className="text-emerald-700 font-medium">Hisaab</span> overview
                     </h2>
                 </div>
                 <div className="text-sm text-gray-500 font-medium bg-white border border-gray-100 px-4 py-2 rounded-full shrink-0">
-                    August 2026
+                    {today}
                 </div>
             </div>
 

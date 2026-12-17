@@ -1,24 +1,88 @@
 import React, {useState} from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { API } from "../api";
+import { signInWithPopup } from "firebase/auth";
+import { auth, googleProvider } from "../firebase";
+
+const handleGoogle = async () => {
+    setError("");
+    try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const idToken = await result.user.getIdToken();
+
+        const res = await fetch(`${API}/auth/firebase`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idToken }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            setError(data.message);
+            return;
+        }
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        navigate("/dashboard");
+    } catch (err) {
+        console.error(err);
+        setError("Google sign-in failed");
+    }
+};
 
 function Signup() {
+    const navigate = useNavigate();
     const [name, setName] = useState("")
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [confirmPassword, setConfirmPassword] = useState("")
     const [error, setError] = useState("")
 
-    const handleSubmit = (e) =>{
-        e.preventDefault();
-        if(confirmPassword !== password){
-            setError("Password doesn't match, try again")
-        } 
-        else{
-            setError("")
-            console.log(`Name:${name} Email: ${email}, Password: ${password}`);
-            
+const handleGoogle = async () => {
+    setError("");
+    try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const idToken = await result.user.getIdToken();
+
+        const res = await fetch(`${API}/auth/firebase`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idToken }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            setError(data.message);
+            return;
         }
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        navigate("/dashboard");
+    } catch (err) {
+        console.error(err);
+        setError("Google sign-in failed");
     }
+};
+
+const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    try {
+        const res = await fetch(`${API}/auth/signup`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            setError(data.message);
+            return;
+        }
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        navigate("/dashboard");
+    } catch (err) {
+        setError("Could not reach the server");
+    }
+};
     return (
         <div className="w-screen h-screen flex flex-col md:flex-row overflow-hidden">
             
@@ -111,7 +175,7 @@ function Signup() {
                         }
                                 />
                             </div>
-
+                            {error && <p className="text-sm text-red-500">{error}</p>}
                             <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 hover:scale-[1.02] active:scale-95 text-white py-2.5 rounded-lg text-sm font-medium transition-all duration-200 mt-2 shadow-sm shadow-emerald-200">
                                 Sign up
                             </button>
@@ -124,7 +188,7 @@ function Signup() {
                                 <div className="h-px bg-gray-200 flex-1" />
                             </div>
 
-                            <button type="button" className="w-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200">
+                            <button type="button"onClick={handleGoogle} className="w-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200">
                                 Sign up with Google
                             </button>
 

@@ -2,6 +2,7 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.model.js";
+import { adminAuth } from "../config/firebase.js";
 
 const router = express.Router();
 
@@ -48,7 +49,7 @@ router.post("/login", async (req, res) => {
 
     const user = await User.findOne({ email: email.toLowerCase() });
     // Same message for both cases so attackers can't tell which emails exist
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+    if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
@@ -58,6 +59,42 @@ router.post("/login", async (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+});
+
+
+router.post("/firebase", async (req, res) => {
+  try {
+    const { idToken } = req.body;
+    if (!idToken) {
+      return res.status(400).json({ message: "Missing token" });
+    }
+
+    const decoded = await adminAuth.verifyIdToken(idToken);
+    const { uid, email, name } = decoded;
+
+    if (!email) {
+      return res.status(400).json({ message: "No email on this Google account" });
+    }
+
+    let user = await User.findOne({ email: email.toLowerCase() });
+    if (!user) {
+      user = await User.create({
+        name: name || email.split("@")[0],
+        email,
+        firebaseUid: uid,
+      });
+    } else if (!user.firebaseUid) {
+      user.firebaseUid = uid; // link to the existing email account
+      await user.save();
+    }
+
+    res.json({
+      token: createToken(user._id),
+      user: { id: user._id, name: user.name, email: user.email },
+    });
+  } catch (err) {
+    res.status(401).json({ message: "Google sign-in failed" });
   }
 });
 

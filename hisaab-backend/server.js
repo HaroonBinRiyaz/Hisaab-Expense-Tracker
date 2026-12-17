@@ -8,8 +8,8 @@ import authRoutes from "./routes/Auth.route.js";
 dotenv.config();
 
 const app = express();
-
 app.use(cors());
+
 app.use(express.json());
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/auth", authRoutes);

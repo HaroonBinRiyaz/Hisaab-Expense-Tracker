@@ -1,7 +1,7 @@
 import React, { useState, useId } from "react";
 import { Link, NavLink, useOutletContext } from "react-router-dom";
 import { Receipt, TrendingUp, TrendingDown, HandCoins, Search, Plus, X, Trash2 } from "lucide-react";
-const API = import.meta.env.VITE_API_URL;
+import { API, authHeaders } from "../api";
 
 
 
@@ -49,7 +49,7 @@ function Transactions(){
     try {
         const res = await fetch(`${API}/transactions`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: authHeaders(),
             body: JSON.stringify(newTransaction),
         });
 
@@ -76,7 +76,7 @@ function Transactions(){
 
     const handleDelete = async (id) => {
     try {
-        const res = await fetch(`${API}/transactions/${id}`, { method: "DELETE" });
+        const res = await fetch(`${API}/transactions/${id}`, { method: "DELETE", headers: authHeaders() });
         if (!res.ok) return;
         setTransactions(transactions.filter((tx) => tx.id !== id));
     } catch (err) {

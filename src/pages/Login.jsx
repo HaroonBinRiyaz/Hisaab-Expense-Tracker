@@ -1,28 +1,65 @@
 import React , { useState }from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { API } from "../api";
+import { signInWithPopup } from "firebase/auth";
+import { auth, googleProvider } from "../firebase";
+
+
 
 function Login(){
-
+    
+    const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
-    
-    const handleSubmit= (e)=>{
-        e.preventDefault();
-        if(!email){
-            setError("Email is required");   
+
+const handleGoogle = async () => {
+    setError("");
+    try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const idToken = await result.user.getIdToken();
+
+        const res = await fetch(`${API}/auth/firebase`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idToken }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            setError(data.message);
+            return;
         }
-        else if (!password){
-            setError("Password is required");  
-        }
-        else{
-            setError("")
-            console.log(`Email: ${email}, Password: ${password}`);
-            
-        }
-        
-        
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        navigate("/dashboard");
+    } catch (err) {
+        console.error(err);
+        setError("Google sign-in failed");
     }
+};
+    
+const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    try {
+        const res = await fetch(`${API}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            setError(data.message);
+            return;
+        }
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        navigate("/dashboard");
+    } catch (err) {
+        console.error(err);
+        setError("Could not reach the server");
+    }
+};
     return(
         <div className="w-screen h-screen bg-gray-50">
             <nav className="bg-white w-full h-16 flex justify-center items-center px-8 md:px-16 border-b border-gray-100 sticky top-0 z-50">
@@ -64,10 +101,10 @@ function Login(){
                                 setError("")
                             }}
                         />
+                        {error && ( <p className="text-sm text-center text-red-500">{error}</p>)}
                         <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 hover:scale-[1.02] active:scale-95 text-white py-2.5 rounded-lg text-sm font-medium transition-all duration-200 mt-2 shadow-sm shadow-emerald-200">
                             Login
                         </button>
-                        {error && ( <p className="text-sm text-center text-red-500">{error}</p>)}
                         <div className="flex items-center gap-3 my-1">
                             <div className="h-px bg-gray-200 flex-1" />
                             <span className="text-xs text-gray-400">or</span>
@@ -75,7 +112,7 @@ function Login(){
                         </div>
 
 
-                        <button type="button" className="w-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200">
+                        <button type="button" onClick={handleGoogle} className="w-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200">
                             Login with Google
                         </button>
                     </form>
