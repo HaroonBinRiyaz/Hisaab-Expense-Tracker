@@ -2,7 +2,7 @@
 
 A full-stack personal finance tracker. Track income and expenses, see where your money goes, and keep your data private to your own account.
 
-*Hisaab* (حساب) means "account" or "reckoning" in Hindi/Urdu.
+*Hisaab* (حساب) means "account" or "reckoning".
 
 ## Features
 
