@@ -64,15 +64,21 @@ router.post("/login", async (req, res) => {
 
 
 router.post("/firebase", async (req, res) => {
+  const { idToken } = req.body;
+  if (!idToken) {
+    return res.status(400).json({ message: "Missing token" });
+  }
+
+  let decoded;
   try {
-    const { idToken } = req.body;
-    if (!idToken) {
-      return res.status(400).json({ message: "Missing token" });
-    }
+    decoded = await adminAuth.verifyIdToken(idToken);
+  } catch (err) {
+    console.error("verifyIdToken failed:", err.message);
+    return res.status(401).json({ message: "Invalid Google token" });
+  }
 
-    const decoded = await adminAuth.verifyIdToken(idToken);
+  try {
     const { uid, email, name } = decoded;
-
     if (!email) {
       return res.status(400).json({ message: "No email on this Google account" });
     }
@@ -85,7 +91,7 @@ router.post("/firebase", async (req, res) => {
         firebaseUid: uid,
       });
     } else if (!user.firebaseUid) {
-      user.firebaseUid = uid; // link to the existing email account
+      user.firebaseUid = uid;
       await user.save();
     }
 
@@ -94,7 +100,8 @@ router.post("/firebase", async (req, res) => {
       user: { id: user._id, name: user.name, email: user.email },
     });
   } catch (err) {
-    res.status(401).json({ message: "Google sign-in failed" });
+    console.error("firebase login DB error:", err.message);
+    res.status(500).json({ message: "Could not sign you in" });
   }
 });
 
