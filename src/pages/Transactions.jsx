@@ -108,7 +108,7 @@ function Transactions() {
         <div className="w-full min-h-screen bg-gray-50">
             {/* Navbar */}
             <nav className="bg-white w-full h-16 flex flex-row justify-between items-center gap-3 px-4 sm:px-8 md:px-16 border-b border-gray-100 sticky top-0 z-40">
-                <Link to="/" className="text-gray-900 font-semibold text-base sm:text-lg tracking-tight shrink-0">
+                <Link to="/dashboard" className="text-gray-900 font-semibold text-base sm:text-lg tracking-tight shrink-0">
                     Hisaab <span className="text-gray-400 font-normal text-xs sm:text-sm">حساب</span>
                 </Link>
 

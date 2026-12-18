@@ -72,7 +72,7 @@ function Dashboard(){
     return(
         <div className="w-full min-h-screen bg-gray-50">
             <nav className="bg-white w-full h-16 flex flex-col md:flex-row justify-between items-center px-8 md:px-16 border-b border-gray-100 sticky top-0 z-50">
-                <Link to="/" className="text-gray-900 font-semibold text-lg tracking-tight">
+                <Link to="/dashboard" className="text-gray-900 font-semibold text-lg tracking-tight">
                     Hisaab <span className="text-gray-400 font-normal text-sm">حساب</span>
                 </Link>
                 <div className="flex items-center gap-8">
