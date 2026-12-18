@@ -1,7 +1,7 @@
 import React, {useState} from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API } from "../api";
-import { signInWithPopup } from "firebase/auth";
+import { signInWithPopup, signInWithRedirect } from "firebase/auth";
 import { auth, googleProvider } from "../firebase";
 
 
@@ -19,22 +19,18 @@ const handleGoogle = async () => {
     setError("");
     try {
         const result = await signInWithPopup(auth, googleProvider);
-        const idToken = await result.user.getIdToken();
-
-        const res = await fetch(`${API}/auth/firebase`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ idToken }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-            setError(data.message);
+        await finishLogin(result);
+    } catch (err) {
+        if (
+            err.code === "auth/popup-blocked" ||
+            err.code === "auth/operation-not-supported-in-this-environment"
+        ) {
+            await signInWithRedirect(auth, googleProvider); // full-page redirect instead
             return;
         }
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
-        navigate("/dashboard");
-    } catch (err) {
+        if (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request") {
+            return;
+        }
         console.error(err);
         setError("Google sign-in failed");
     }
