@@ -1,9 +1,13 @@
 import React, {useState} from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { API } from "../api";
-import { signInWithPopup, signInWithRedirect } from "firebase/auth";
+import { useEffect } from "react";
+import {
+    signInWithPopup,
+    signInWithRedirect,
+    getRedirectResult,
+} from "firebase/auth";
 import { auth, googleProvider } from "../firebase";
-
+import { API } from "../api";
 
 
 
@@ -15,6 +19,27 @@ function Signup() {
     const [confirmPassword, setConfirmPassword] = useState("")
     const [error, setError] = useState("")
 
+const finishLogin = async (result) => {
+    const idToken = await result.user.getIdToken();
+
+    const res = await fetch(`${API}/auth/firebase`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+        setError(data.message);
+        return;
+    }
+
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    navigate("/dashboard");
+};
+
+// 2. The button handler: popup first, redirect as a fallback
 const handleGoogle = async () => {
     setError("");
     try {
@@ -25,16 +50,31 @@ const handleGoogle = async () => {
             err.code === "auth/popup-blocked" ||
             err.code === "auth/operation-not-supported-in-this-environment"
         ) {
-            await signInWithRedirect(auth, googleProvider); // full-page redirect instead
+            await signInWithRedirect(auth, googleProvider);
             return;
         }
-        if (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request") {
+        if (
+            err.code === "auth/popup-closed-by-user" ||
+            err.code === "auth/cancelled-popup-request"
+        ) {
             return;
         }
         console.error(err);
         setError("Google sign-in failed");
     }
 };
+
+// 3. Completes the login when the user comes back from a redirect
+useEffect(() => {
+    getRedirectResult(auth)
+        .then((result) => {
+            if (result) finishLogin(result);
+        })
+        .catch((err) => {
+            console.error(err);
+            setError("Google sign-in failed");
+        });
+}, []);
 
 const handleSubmit = async (e) => {
     e.preventDefault();
