@@ -6,6 +6,14 @@ A full-stack personal finance tracker. Track income and expenses, see where your
 #### Link
 https://hisaab-expense-tracker-black.vercel.app/
 
+## Project Preview
+
+![Dashboard](./images/Dashboard.png)
+![Landing Page](./images/Landing.png)
+![Signup Page](./images/signup.png)
+![Transaction Page](./images/Transactions.png)
+
+
 ## Features
 
 - **Authentication**: email/password signup and login, plus Google sign-in through Firebase
@@ -138,15 +146,6 @@ A transaction looks like:
 - Passwords are hashed with bcrypt and never stored in plain text
 - Transaction queries are always scoped to the authenticated user
 - `.env` files and `serviceAccountKey.json` are git-ignored. Keep them out of version control
-
-
-## Project Preview
-
-![Dashboard](./images/Dashboard.png)
-![Landing Page](./images/Landing.png)
-![Signup Page](./images/signup.png)
-![Transaction Page](./images/Transactions.png)
-
 
 ## Author
 
